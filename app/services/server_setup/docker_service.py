@@ -10,8 +10,8 @@ def container(email):
     device_request=[docker.types.DeviceRequest(count=-1, capabilities=[["gpu"]])]
     client_dir = os.path.join(os.getenv('LOCALAPPDATA'), 'DOCK_LAB',email)
     os.makedirs(client_dir, exist_ok=True)
-    #base_dir = os.path.dirname(sys.executable)
-    base_dir=os.path.dirname(os.path.abspath(__file__))
+    base_dir = os.path.dirname(sys.executable)
+    #base_dir=os.path.dirname(os.path.abspath(__file__))
     try:
         image=client.images.get("dock_lab:latest")
     except ImageNotFound:
