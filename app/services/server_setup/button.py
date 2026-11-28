@@ -6,7 +6,7 @@ import requests
 import atexit
 import uvicorn
 from session_service import app
-import re,os,shutil
+import re,os,shutil,time
 import threading
 #kill the processess of popen on close
 #add who the token is issued to in auth, host or user?
@@ -105,6 +105,19 @@ def start_server():
             with open(output_path,"a") as file:
                 file.write(line)
     threading.Thread(target=start_background, daemon=True).start()
+    threading.Thread(target=tokens,daemon=True).start()
+
+def tokens():
+    while True:
+        token = keyring.get_password('dock_lab','refresh_token')
+        response = requests.post(
+                "https://testproduct.tech/auth/renew",
+                headers={"Authorization": f"Bearer {token}"}
+            )
+        tokens = response.json()
+        keyring.set_password('dock_lab','refresh_token',tokens['refresh_token'])
+        keyring.set_password('dock_lab','access_token',tokens['access_token'])
+        time.sleep(600)
 
 def kill_process():#i am sorry
     global uv_server,lt_process
